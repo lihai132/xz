@@ -1,0 +1,29 @@
+// Screenshots supply artwork only; text, layout and navigation remain local UI.
+function homeCrop(n,x,y,w,h,label='') {
+ return `<svg class="home-art" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${label}"><image href="assets/home-${n}.${n===0?'jpg':'png'}" width="946" height="2048" preserveAspectRatio="none"/></svg>`;
+}
+function homeTitle(title,sub,target){return `<div class="home-title"><h2>${title}</h2><button data-go="${target}">${sub}›</button></div>`;}
+function screenshotNav(){return `<nav class="reference-nav" aria-label="主导航">${homeCrop(3,0,1845,946,120,'首页、信用卡、财富、生活、我的')}${['home','credit','wealth','life','mine'].map((t,i)=>`<button data-tab="${t}" aria-label="${['首页','信用卡','财富','生活','我的'][i]}"></button>`).join('')}</nav>`;}
+function screenshotHome(){return `<div class="reference-home">
+ <header class="reference-header"><div class="header-white">${homeCrop(1,0,112,946,112,'登录、搜索账户交易记录、版本、客服、消息')}</div><div class="header-gold">${homeCrop(0,0,112,946,112,'登录、搜索账户交易记录、版本、客服、消息')}</div><button class="header-login" data-go="mine" aria-label="登录"></button><button class="header-search" data-go="search" aria-label="搜索账户交易记录"></button><button class="header-version" data-go="settings" aria-label="版本"></button><button class="header-service" data-go="help" aria-label="客服"></button><button class="header-message" data-go="messages" aria-label="消息"></button></header>
+ <section class="home-top-art" aria-label="常用功能与中银财富节">${homeCrop(0,0,224,946,451,'扫一扫、闲钱宝、转账、账户管理；与时同行 美好如期')}${[['扫一扫','scan'],['闲钱宝','wealth'],['转账','transfer'],['账户管理','accounts']].map(([t,g],i)=>`<button class="top-shortcut" data-go="${g}" aria-label="${t}"></button>`).join('')}<button class="festival-link" data-go="benefits" aria-label="中银财富节 点击进入"></button></section>
+ <section class="home-service-grid">${[['账号转账','transfer',58,704],['我的理财','wealth',248,704],['存款管理','deposit',439,704],['话费充值','mobile',629,704],['贷款','loan',818,704],['马拉松专区','travel',58,899],['薪酬管家','salary',248,899],['活钱宝','wealth',439,899],['更多','all',629,899]].map(([t,g,x,y])=>`<button data-go="${g}">${homeCrop(0,x,y,80,80)}<span>${t}</span></button>`).join('')}</section>
+ <button class="home-notice" data-go="benefits"><b>◀ 优惠</b><span>美好“薪”周末 最高抽188元立减...</span><time>12/03</time><i></i><span>›</span></button>
+ <button class="home-headline" data-go="news"><b><em>中银</em><br>头条</b><span>【月报解读】景顺长城成长龙头一年持有期混合11月月报</span><i>›</i></button>
+ <div class="home-content">
+ <button class="home-banner festival-banner" data-go="benefits">${homeCrop(0,39,1365,868,223,'中银财富节·礼遇正当时 多重好礼等您来拿 立即参与')}</button>
+ ${homeTitle('财富精选','精选产品 速来查看','wealth')}
+ <section class="reference-products"><div class="product-white"><button class="reference-product" data-go="wealth"><span class="product-left"><strong>1.50%</strong><small>成立以来年化</small></span><span class="product-right"><b>稳富高评级安盈14天持有期A</b><small><em>理财</em> 1.00起购</small></span></button><p class="product-period">业绩周期：2026/01/16-2026/12/09</p><button class="product-warning" data-go="wealth">理财产品过往业绩不代表其未来表现，不等于理财产品实… 更多</button><button class="reference-product second" data-go="fund"><span class="product-left"><strong>1.91%</strong><small>年涨幅</small></span><span class="product-right"><b>招商安和债券C</b><small><em>基金</em> 1.00元起购</small></span></button></div><div class="reference-quotes"><button data-go="exchange"><b>668.84</b><span>美元(USD)</span></button><button data-go="gold"><b class="green">810.57↓</b><span>黄金(AU)</span></button><button data-go="wealth"><b class="red">3656.03↑</b><span>上证指数</span></button></div></section>
+ ${homeTitle('热门活动','精美好礼 等你来拿','life')}
+ <button class="home-banner activities" data-go="life">${homeCrop(1,39,1081,868,447,'中行惠转账、银证礼上礼、中银财富节')}</button>
+ ${homeTitle('跨境服务','跨越山海 安心托付','exchange')}
+ <section class="reference-cross"><div>${[['跨境汇款','transfer',390],['买外币','exchange',503],['外币理财','wealth',615]].map(([t,g,i])=>`<button data-go="${g}">${homeCrop(2,87,i,60,60)}<span>${t}</span></button>`).join('')}</div><button data-go="exchange">${homeCrop(2,388,360,500,335,'跨境·陪伴 一站式服务 轻松出境 点击直达')}</button></section>
+ ${homeTitle('养老金融','生活要好 备老要早','pension')}
+ <section class="reference-pension"><button data-go="pension">${homeCrop(2,40,842,866,223,'养老金融 岁悦长情 安心悠享')}</button><div>${[['个人养老金','user'],['养老规划','clock'],['社保','document'],['医保','card']].map(([t,i])=>`<button data-go="pension">${homeCrop(2,120+['user','clock','document','card'].indexOf(i)*215,1077,60,65)}<span>${t}</span></button>`).join('')}</div></section>
+ ${homeTitle('我的网点','查看网点 就近办理','branches')}
+ <section class="reference-branch"><div class="branch-address"><button data-go="branches"><b>中国银行广州工业园支行 ▸</b></button><p>广州市天河区科韵路16号自编第3栋<br>101（01梯首层）中位</p><div>距离 81m <span>离你最近</span></div><footer><button data-go="branches">${homeCrop(2,78,1615,60,60)}<span>导航</span></button><button data-go="branches">${homeCrop(2,359,1615,60,60)}<span>电话</span></button></footer></div><div class="branch-links">${[['立即预约','receipt'],['卡片挂失','card'],['外币预约','coins']].map(([t,i])=>`<button data-go="branches">${icon(i)}${t}</button>`).join('')}</div></section>
+ ${homeTitle('消保学堂','保护权益 防范风险','security')}
+ <button class="home-banner education" data-go="security">${homeCrop(3,39,1244,868,223,'消保·趣味消保小知识 尽在中国银行手机银行')}</button>
+ </div><footer class="reference-footer"><button class="customize-home" data-go="all">＋ 定制个性化首页</button><div><button data-go="privacy">隐私政策</button><i></i><button data-go="about">关于我们</button><i></i><button data-go="help">投诉渠道</button></div></footer></div>`;}
+function syncHomeHeader(){const homeTop=page==='home'&&window.scrollY<20;const gold=homeTop||((page==='life'||page==='mine')&&window.scrollY<20);document.body.classList.toggle('home-at-top',homeTop);window.webkit?.messageHandlers?.homeAppearance?.postMessage(gold);}
+window.addEventListener('scroll',syncHomeHeader,{passive:true});
