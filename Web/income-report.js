@@ -6,5 +6,5 @@ function incomeReport(){return `<div class="reference-income-report"><header cla
 document.addEventListener('click',event=>{
  const period=event.target.closest('[data-income-report-period]');if(period){incomeReportPeriod=period.dataset.incomeReportPeriod;document.querySelectorAll('[data-income-report-period]').forEach(b=>b.setAttribute('aria-selected',String(b===period)));document.querySelector('.income-report-empty').setAttribute('aria-label',period.textContent);return;}
  if(event.target.closest('[data-income-report-info]')){sheet('<h2 id="sheet-title">持仓收益说明</h2><p>当前页面按参考截图展示暂无持仓、暂无收益数据，未查询真实银行投资账户。</p><button class="primary" data-action="close-sheet">返回收益报告</button>');return;}
- const product=event.target.closest('[data-income-report-product]');if(product){sheet(`<h2 id="sheet-title">${esc(product.dataset.incomeReportProduct)}</h2><p>此产品入口对应的详情页尚未提供截图，当前不会申购或进行真实投资操作。</p><button class="primary" data-action="close-sheet">返回收益报告</button>`);}
+ const product=event.target.closest('[data-income-report-product]');if(product){sheet(`<h2 id="sheet-title">${esc(product.dataset.incomeReportProduct)}</h2><p class="pending-loading" role="status">加载中…</p><button class="primary" data-action="close-sheet">返回收益报告</button>`);}
 });

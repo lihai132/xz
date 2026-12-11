@@ -11,5 +11,5 @@ function updateOverviewPrivacy(){const eyeButton=document.querySelector('[data-o
 document.addEventListener('click',event=>{
  if(event.target.closest('[data-overview-eye]')){wealthConcealed=!wealthConcealed;try{localStorage.setItem('boc-wealth-concealed',String(wealthConcealed));}catch(_){}updateOverviewPrivacy();return;}
  if(event.target.closest('[data-overview-refresh]')){toast('本地展示已刷新');return;}
- const service=event.target.closest('[data-overview-service]');if(service){const title=service.dataset.overviewService;sheet(`<h2 id="sheet-title">${esc(title)}</h2><p>${title==='总资产说明'?'总资产按参考截图固定展示；页面没有查询银行账户或实时资产。':'此入口的详情页尚未提供截图，当前不会添加真实银行卡或操作银行账户。'}</p><button class="primary" data-action="close-sheet">返回账户总览</button>`);}
+ const service=event.target.closest('[data-overview-service]');if(service){const title=service.dataset.overviewService;sheet(`<h2 id="sheet-title">${esc(title)}</h2><p class="pending-loading" role="status">加载中…</p><button class="primary" data-action="close-sheet">返回账户总览</button>`);}
 });

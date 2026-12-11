@@ -36,5 +36,5 @@ document.addEventListener('click',event=>{
  const button=event.target.closest('[data-credit-service]');
  if(!button)return;
  const title=button.dataset.creditService;
- sheet(`<h2 id="sheet-title">${esc(title)}</h2><p>此入口已在本地页面中保留，尚未制作对应的详情页。当前不会申请信用卡、查询真实额度或办理银行业务。</p><button class="primary" data-action="close-sheet">返回信用卡页</button>`);
+ sheet(`<h2 id="sheet-title">${esc(title)}</h2><p class="pending-loading" role="status">加载中…</p><button class="primary" data-action="close-sheet">返回信用卡页</button>`);
 });

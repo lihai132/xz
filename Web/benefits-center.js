@@ -10,5 +10,5 @@ function benefitsCenter(){return `<div class="reference-benefits">
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-benefits-service]');if(!button)return;
  const title=button.dataset.benefitsService;
- sheet(`<h2 id="sheet-title">${esc(title)}</h2><p>此入口的详情页尚未提供截图，目前保留本地入口。权益数量和等级文字按参考截图展示，不会领取或兑换真实权益。</p><button class="primary" data-action="close-sheet">返回权益中心</button>`);
+ sheet(`<h2 id="sheet-title">${esc(title)}</h2><p class="pending-loading" role="status">加载中…</p><button class="primary" data-action="close-sheet">返回权益中心</button>`);
 });

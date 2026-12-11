@@ -108,12 +108,12 @@ const featureInfo={
  'credit-points':['积分权益','gift','暂无积分权益','当前账户没有信用卡。','credit','返回信用卡'],
  security:['安全中心','shield','本地运行，数据留在设备','应用没有真实银行登录、密码采集或网络请求。','settings','查看设置']
 };
-function feature(id){const [title,ico,heading,description,target,button]=featureInfo[id];return `${header(title)}<div class="pagebody"><div class="feature-card"><div class="status-icon">${icon(ico)}</div><div class="result-head"><h2>${heading}</h2><p>${id==='deposit'?'人民币 '+balance()+' 元':description||''}</p></div><button class="primary" data-go="${target}">${button}</button></div></div>`;}
+function feature(id){const [title]=featureInfo[id];return `${header(title)}<div class="pending-page"><p class="pending-loading" role="status">加载中…</p><button class="secondary" data-action="back">返回</button></div>`;}
 function result(){const t=data.transactions.find(t=>t.id===pending?.id);if(!t)return accounts();return `${header('操作结果')}<div class="pagebody"><div class="result-head"><div class="status-icon">${icon('check')}</div><h2>本地余额已更新</h2><p>未发生真实银行交易</p><div class="balance">¥ ${currency(-t.cents)}</div></div><div class="feature-card">${details([['收款人',pending.name],['虚拟账户',pending.account],['付款账户','长城借记卡（2026）'],['操作时间',t.date],['附言',t.memo||'无']])}</div><div class="result-actions"><button class="primary" data-tab="home">完成</button><button class="secondary" data-go="transactions">查看收支明细</button></div></div>`;}
 function render(){
- const views={home,accounts,'account-overview':accountOverview,'benefits-center':benefitsCenter,fortune:fortunePage,'financial-calendar':financialCalendar,'asset-management':assetManagement,'income-report':incomeReport,'cashflow-records':cashflowRecords,'cashflow-detail':cashflowDetail,transfer,transactions,mine,wealth,credit,life,all,search,settings,about,recipients:recipientsPage,messages,cardinfo:cardInfo,result};
+ const views={home,accounts,'account-overview':accountOverview,'benefits-center':benefitsCenter,fortune:fortunePage,'financial-calendar':financialCalendar,'asset-management':assetManagement,'income-report':incomeReport,'cashflow-records':cashflowRecords,'cashflow-detail':cashflowDetail,'monthly-bills':monthlyBills,'monthly-bill-detail':monthlyBillDetail,transfer,transactions,mine,wealth,credit,life,all,search,settings,about,recipients:recipientsPage,messages,cardinfo:cardInfo,result};
  const body=views[page]?views[page]():featureInfo[page]?feature(page):home();
- document.getElementById('app').innerHTML=`<main class="shell">${body}</main>${page==='home'?screenshotNav():page==='credit'?creditNavigation():page==='wealth'?wealthNavigation():page==='life'?lifeNavigation():page==='mine'?mineNavigation():['account-overview','benefits-center','fortune','financial-calendar','asset-management','income-report','cashflow-records','cashflow-detail'].includes(page)?'':nav()}`;
+ document.getElementById('app').innerHTML=`<main class="shell">${body}</main>${page==='home'?screenshotNav():page==='credit'?creditNavigation():page==='wealth'?wealthNavigation():page==='life'?lifeNavigation():page==='mine'?mineNavigation():['account-overview','benefits-center','fortune','financial-calendar','asset-management','income-report','cashflow-records','cashflow-detail','monthly-bills','monthly-bill-detail'].includes(page)?'':nav()}`;
  syncHomeHeader();
  syncLifeScroll();
  syncMineScroll();
@@ -121,13 +121,27 @@ function render(){
  document.title=(page==='home'?'中国银行':({accounts:'我的账户',transactions:'收支明细',transfer:'转账汇款',mine:'我的'}[page]||'中行本地版'));
 }
 function go(target,tab=false){
+ if(Object.prototype.hasOwnProperty.call(featureInfo,target)){showPendingLoading();return;}
  closeSheet();
  if(tab){history=[];activeTab=target;}else if(target!==page){history.push({page,activeTab,scroll:window.scrollY});}
  page=target;render();window.scrollTo(0,0);
 }
 function back(){closeSheet();const previous=history.pop();if(previous){page=previous.page;activeTab=previous.activeTab;render();window.scrollTo(0,previous.scroll);}else{go('home',true);}}
+let pendingLoadingTimer;
+function showPendingLoading(){
+ clearTimeout(pendingLoadingTimer);
+ document.getElementById('pending-overlay')?.remove();
+ const overlay=document.createElement('div');overlay.id='pending-overlay';
+ overlay.innerHTML='<div class="pending-hud" role="status"><span class="pending-loading">加载中…</span></div>';
+ overlay.addEventListener('click',()=>overlay.remove());document.body.appendChild(overlay);
+ pendingLoadingTimer=setTimeout(()=>overlay.remove(),1800);
+}
+document.addEventListener('click',event=>{
+ const unmade=event.target.closest('[data-life-channel],[data-wealth-group],[data-asset-expand]');
+ if(unmade&&((unmade.hasAttribute('data-life-channel')&&Number(unmade.dataset.lifeChannel)!==0)||(unmade.hasAttribute('data-wealth-group')&&Number(unmade.dataset.wealthIndex)!==0)||unmade.hasAttribute('data-asset-expand'))){event.preventDefault();event.stopImmediatePropagation();showPendingLoading();}
+},true);
 let focusBeforeSheet=null;
-function sheet(content){focusBeforeSheet=document.activeElement;document.getElementById('overlay').innerHTML=`<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-handle"></div>${content}</section></div>`;document.body.classList.add('no-scroll');document.querySelector('.sheet').focus();}
+function sheet(content){if(content.includes('pending-loading')){showPendingLoading();return;}focusBeforeSheet=document.activeElement;document.getElementById('overlay').innerHTML=`<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-handle"></div>${content}</section></div>`;document.body.classList.add('no-scroll');document.querySelector('.sheet').focus();}
 function closeSheet(){document.getElementById('overlay').innerHTML='';document.body.classList.remove('no-scroll');focusBeforeSheet?.focus?.();focusBeforeSheet=null;}
 function amountInCents(value){const text=String(value).trim();if(!/^\d{1,8}(\.\d{1,2})?$/.test(text))return null;const [whole,decimal='']=text.split('.');const n=Number(whole)*100+Number(decimal.padEnd(2,'0'));return Number.isSafeInteger(n)&&n>0?n:null;}
 function confirmTransfer(form){
