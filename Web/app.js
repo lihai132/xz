@@ -36,7 +36,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const currency = cents => (cents / 100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STORE = 'boc-local-interface-v1';
 const seed = () => ({balance:12868050,hidden:false,transactions:[
-  {id:'sample-1',name:'工资收入',category:'收入',cents:1580000,date:'2026-11-08 09:30',note:'工资收入'},
+  {id:'sample-1',name:'工资收入',category:'收入',cents:1035341,date:'2026-11-08 09:30',note:'工资收入'},
   {id:'sample-2',name:'日常消费',category:'消费',cents:-6850,date:'2026-11-07 18:42',note:'生活消费'},
   {id:'sample-3',name:'餐饮消费',category:'消费',cents:-12800,date:'2026-11-06 12:16',note:'餐饮服务'},
   {id:'sample-4',name:'转账支出',category:'转账',cents:-200000,date:'2026-11-03 10:08',note:'用户乙'},
@@ -50,6 +50,8 @@ function loadData(){
   return seed();
 }
 let data=loadData(), page='home', activeTab='home', history=[], hidden=data.hidden===true;
+const salaryRecord=data.transactions.find(t=>t.id==='sample-1');
+if(salaryRecord && salaryRecord.cents===1580000) salaryRecord.cents=1035341;
 let filter='全部',month='全部月份',pending=null,transferSubmitting=false,toastTimer;
 let draft={recipient:'a',amount:'',memo:''};
 const recipients={a:{name:'用户甲',account:'DEMO 0001',bank:'中国银行'},b:{name:'用户乙',account:'DEMO 0002',bank:'其他银行'}};
@@ -64,7 +66,7 @@ function eye(){return `<button class="eyebutton" data-action="eye" aria-label="$
 function balance(){return hidden?'••••••':currency(data.balance);}
 function nav(){return `<nav class="bottomnav" aria-label="主导航">${[['home','home','首页'],['credit','card','信用卡'],['wealth','chart','财富'],['life','life','生活'],['mine','user','我的']].map(([target,ico,text])=>`<button data-tab="${target}" class="${activeTab===target?'active':''}" ${activeTab===target?'aria-current="page"':''}>${icon(ico)}<span>${text}</span></button>`).join('')}</nav>`;}
 function home(){return screenshotHome();}
-function accounts(){return `${header('我的账户')}<div class="pagebody"><section class="account-summary"><div class="inline"><span>人民币总资产（元）</span>${eye()}</div><div class="balance">${balance()}</div><span class="pill">资产概览</span></section><section class="bankcard">${brand()}<p class="card-label">长城电子借记卡</p><p class="cardnum">••••　••••　••••　2026</p><div class="cardbottom"><span>人民币可用余额</span><span>${balance()}</span></div><div class="cardbuttons"><button data-go="transactions">交易明细</button><button data-go="transfer">转账</button><button data-go="cardinfo">账户详情</button></div></section><div class="list">${row('收支明细','transactions','receipt')}${row('收款人管理','recipients','user')}${row('账户详情','cardinfo','card')}</div></div>${footer()}`;}
+function accounts(){return `${header('我的账户')}<div class="pagebody"><section class="account-summary"><div class="inline"><span>人民币总资产（元）</span>${eye()}</div><div class="balance">${balance()}</div><span class="pill">资产概览</span></section><section class="bankcard">${brand()}<p class="card-label">长城电子借记卡</p><p class="cardnum">••••　••••　••••　2026</p><div class="cardbottom"><span>人民币可用余额</span><span>${balance()}</span></div><div class="cardbuttons"><button data-go="cashflow-records">交易明细</button><button data-go="transfer">转账</button><button data-go="cardinfo">账户详情</button></div></section><div class="list">${row('收支明细','transactions','receipt')}${row('收款人管理','recipients','user')}${row('账户详情','cardinfo','card')}</div></div>${footer()}`;}
 function transfer(){return `${header('转账汇款')}<div class="pagebody"><form id="transfer-form" novalidate><div class="formblock"><div class="field"><label>付款账户</label><span>长城借记卡（2026）</span></div><div class="field"><label for="recipient">收款人</label><select id="recipient" name="recipient">${Object.entries(recipients).map(([id,r])=>`<option value="${id}" ${draft.recipient===id?'selected':''}>${r.name} · ${r.account}</option>`).join('')}</select>${icon('arrow')}</div><div class="field"><label>收款银行</label><span id="recipient-bank">${recipients[draft.recipient].bank}</span></div></div><div class="moneybox"><label for="amount">转账金额（元）</label><div class="amountinput"><span>¥</span><input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}" aria-describedby="amount-hint transfer-error"></div><p class="subtle" id="amount-hint">可用余额 ${hidden?'••••••':currency(data.balance)} 元</p></div><div class="formblock"><div class="field"><label for="memo">附言</label><input id="memo" name="memo" maxlength="30" placeholder="选填，最多30字" value="${esc(draft.memo)}"></div></div><p id="transfer-error" class="formerror" role="alert"></p><button class="primary" type="submit">下一步</button></form><div class="list">${row('转账记录','transactions','receipt')}${row('收款人管理','recipients','user')}</div></div>`;}
 function transactions(){
  const txs=data.transactions.filter(t=>(filter==='全部'||(filter==='收入'?t.cents>0:t.cents<0))&&(month==='全部月份'||t.date.startsWith(month)));

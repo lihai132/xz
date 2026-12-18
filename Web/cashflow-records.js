@@ -44,7 +44,7 @@ if(b.hasAttribute('data-cf-search-apply')){cfQuery=document.getElementById('cf-s
 if(b.hasAttribute('data-cf-filter'))sheet(`<h2 id="sheet-title">筛选收支</h2><div class="cf-options">${[['all','全部记录'],['income','收入'],['expense','支出'],['excluded','不计入收支']].map(([v,t])=>`<button data-cf-type="${v}" aria-pressed="${cfType===v}">${t}${cfType===v?' ✓':''}</button>`).join('')}</div><button class="primary" data-action="close-sheet">取消</button>`);
 if(b.dataset.cfType){cfType=b.dataset.cfType;closeSheet();cfRefresh();scrollTo(0,0);}
 if(b.hasAttribute('data-cf-reset')){cfType='all';cfQuery='';cfRefresh();scrollTo(0,0);}
-if(b.dataset.cfRecord){cfSelectedId=b.dataset.cfRecord;go('cashflow-detail');}
+if(b.dataset.cfRecord){cfSelectedId=b.dataset.cfRecord;go('cashflow-detail');const loader=document.createElement('div');loader.className='cfd-loading';loader.setAttribute('role','status');loader.innerHTML='<i></i><span>加载中…</span>';document.querySelector('.reference-cashflow-detail').appendChild(loader);setTimeout(()=>loader.remove(),650);}
 if(b.dataset.cfSummary){const s=cfSummaries[b.dataset.cfSummary];sheet(`<h2 id="sheet-title">${b.dataset.cfSummary}月汇总</h2><p>收入 ¥${s[3]}　支出 ¥${s[4]}</p><p>汇总金额按截图展示。截图未覆盖完整月份，列表中的明细不作为整月汇总的计算依据。</p><button class="primary" data-action="close-sheet">返回</button>`);}
 if(b.dataset.cfService==='月度账单'){go('monthly-bills');return;}if(b.dataset.cfService)sheet(`<h2 id="sheet-title">${esc(b.dataset.cfService)}</h2><p class="pending-loading" role="status">加载中…</p><button class="primary" data-action="close-sheet">返回收支记录</button>`);
 });
