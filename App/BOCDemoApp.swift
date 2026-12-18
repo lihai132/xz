@@ -44,7 +44,7 @@ struct OfflineBankView: UIViewRepresentable {
         if let file = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
             view.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
         } else {
-            view.loadHTMLString("<meta name='viewport' content='width=device-width'><p>离线页面加载失败，请重新安装演示包。</p>", baseURL: nil)
+            view.loadHTMLString("<meta name='viewport' content='width=device-width'><p>页面加载失败，请重新打开应用。</p>", baseURL: nil)
         }
         return view
     }

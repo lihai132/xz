@@ -50,7 +50,6 @@ struct LocalLoginView: View {
             }.font(.system(size: 15)).foregroundColor(Color(red: 0.78, green: 0, blue: 0.16))
                 .disabled(authenticating).padding(.top, 26)
             Spacer(minLength: 24)
-            Text("本机验证 · 离线使用").font(.system(size: 12)).foregroundColor(.secondary).padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white).preferredColorScheme(.light)
@@ -128,7 +127,7 @@ struct LocalLoginView: View {
             return
         }
         authenticating = true
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "解锁本机离线应用") { success, _ in
+        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "验证身份以登录") { success, _ in
             DispatchQueue.main.async {
                 authenticating = false
                 if success { onUnlock() }

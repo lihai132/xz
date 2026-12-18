@@ -36,11 +36,11 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const currency = cents => (cents / 100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const STORE = 'boc-local-interface-v1';
 const seed = () => ({balance:12868050,hidden:false,transactions:[
-  {id:'sample-1',name:'工资收入',category:'收入',cents:1580000,date:'2026-11-08 09:30',note:'虚拟单位 · 本地样例'},
-  {id:'sample-2',name:'日常消费',category:'消费',cents:-6850,date:'2026-11-07 18:42',note:'生活消费 · 本地样例'},
-  {id:'sample-3',name:'餐饮消费',category:'消费',cents:-12800,date:'2026-11-06 12:16',note:'餐饮服务 · 本地样例'},
-  {id:'sample-4',name:'转账支出',category:'转账',cents:-200000,date:'2026-11-03 10:08',note:'虚拟用户乙 · 本地样例'},
-  {id:'sample-5',name:'利息收入',category:'收入',cents:325,date:'2026-10-21 01:10',note:'活期利息 · 本地样例'}
+  {id:'sample-1',name:'工资收入',category:'收入',cents:1580000,date:'2026-11-08 09:30',note:'工资收入'},
+  {id:'sample-2',name:'日常消费',category:'消费',cents:-6850,date:'2026-11-07 18:42',note:'生活消费'},
+  {id:'sample-3',name:'餐饮消费',category:'消费',cents:-12800,date:'2026-11-06 12:16',note:'餐饮服务'},
+  {id:'sample-4',name:'转账支出',category:'转账',cents:-200000,date:'2026-11-03 10:08',note:'用户乙'},
+  {id:'sample-5',name:'利息收入',category:'收入',cents:325,date:'2026-10-21 01:10',note:'活期利息'}
 ]});
 function loadData(){
   try {
@@ -52,20 +52,20 @@ function loadData(){
 let data=loadData(), page='home', activeTab='home', history=[], hidden=data.hidden===true;
 let filter='全部',month='全部月份',pending=null,transferSubmitting=false,toastTimer;
 let draft={recipient:'a',amount:'',memo:''};
-const recipients={a:{name:'虚拟用户甲',account:'DEMO 0001',bank:'中国银行'},b:{name:'虚拟用户乙',account:'DEMO 0002',bank:'其他银行'}};
+const recipients={a:{name:'用户甲',account:'DEMO 0001',bank:'中国银行'},b:{name:'用户乙',account:'DEMO 0002',bank:'其他银行'}};
 const services=[['账户查询','card','accounts'],['转账汇款','transfer','transfer'],['信用卡','card','credit'],['存款','coins','deposit'],['贷款','loan','loan'],['理财','chart','wealth'],['基金','fund','fund'],['结汇购汇','globe','exchange'],['生活缴费','life','bills'],['更多','more','all']];
 function save(){try{localStorage.setItem(STORE,JSON.stringify(data));}catch(_){toast('存储不可用，本次操作仅在当前会话保留');}}
 function toast(text){clearTimeout(toastTimer);const t=document.getElementById('toast');t.textContent=text;t.classList.add('visible');toastTimer=setTimeout(()=>t.classList.remove('visible'),2300);}
 function brand(){return `<div class="brand">${icon('bank')}<span>中国银行</span></div>`;}
-function footer(){return `<div class="footer-note">本地数据 · 离线运行</div>`;}
+function footer(){return ``;}
 function header(title){return `<header class="pageheader"><button data-action="back" aria-label="返回">${icon('back')}</button><h1>${esc(title)}</h1><span class="spacer"></span></header>`;}
 function row(title,target,ico='info',right=''){return `<button class="list-row" data-go="${esc(target)}"><span class="row-icon">${icon(ico)}</span><span class="rowtext">${esc(title)}</span>${right?`<span class="right">${esc(right)}</span>`:''}${icon('arrow').replace('<svg ','<svg class="arrow" ')}</button>`;}
 function eye(){return `<button class="eyebutton" data-action="eye" aria-label="${hidden?'显示':'隐藏'}余额" aria-pressed="${hidden}">${icon(hidden?'hidden':'eye')}</button>`;}
 function balance(){return hidden?'••••••':currency(data.balance);}
 function nav(){return `<nav class="bottomnav" aria-label="主导航">${[['home','home','首页'],['credit','card','信用卡'],['wealth','chart','财富'],['life','life','生活'],['mine','user','我的']].map(([target,ico,text])=>`<button data-tab="${target}" class="${activeTab===target?'active':''}" ${activeTab===target?'aria-current="page"':''}>${icon(ico)}<span>${text}</span></button>`).join('')}</nav>`;}
 function home(){return screenshotHome();}
-function accounts(){return `${header('我的账户')}<div class="pagebody"><section class="account-summary"><div class="inline"><span>人民币总资产（元）</span>${eye()}</div><div class="balance">${balance()}</div><span class="pill">资产概览</span></section><section class="bankcard">${brand()}<p class="card-label">长城电子借记卡 · 虚拟账户</p><p class="cardnum">••••　••••　••••　2026</p><div class="cardbottom"><span>人民币可用余额</span><span>${balance()}</span></div><div class="cardbuttons"><button data-go="transactions">交易明细</button><button data-go="transfer">转账</button><button data-go="cardinfo">账户详情</button></div></section><p class="info-note">尾号 2026 为本地虚拟账户编号。</p><div class="list">${row('收支明细','transactions','receipt')}${row('收款人管理','recipients','user')}${row('账户详情','cardinfo','card')}</div></div>${footer()}`;}
-function transfer(){return `${header('转账汇款')}<div class="pagebody"><form id="transfer-form" novalidate><div class="formblock"><div class="field"><label>付款账户</label><span>长城借记卡（2026）</span></div><div class="field"><label for="recipient">收款人</label><select id="recipient" name="recipient">${Object.entries(recipients).map(([id,r])=>`<option value="${id}" ${draft.recipient===id?'selected':''}>${r.name} · ${r.account}</option>`).join('')}</select>${icon('arrow')}</div><div class="field"><label>收款银行</label><span id="recipient-bank">${recipients[draft.recipient].bank}</span></div></div><div class="moneybox"><label for="amount">转账金额（元）</label><div class="amountinput"><span>¥</span><input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}" aria-describedby="amount-hint transfer-error"></div><p class="subtle" id="amount-hint">可用余额 ${hidden?'••••••':currency(data.balance)} 元</p></div><div class="formblock"><div class="field"><label for="memo">附言</label><input id="memo" name="memo" maxlength="30" placeholder="选填，最多30字" value="${esc(draft.memo)}"></div></div><p id="transfer-error" class="formerror" role="alert"></p><button class="primary" type="submit">下一步</button></form><p class="formhint">仅支持预设虚拟收款人。此操作只更新设备中的本地余额和记录。</p><div class="list">${row('转账记录','transactions','receipt')}${row('收款人管理','recipients','user')}</div></div>`;}
+function accounts(){return `${header('我的账户')}<div class="pagebody"><section class="account-summary"><div class="inline"><span>人民币总资产（元）</span>${eye()}</div><div class="balance">${balance()}</div><span class="pill">资产概览</span></section><section class="bankcard">${brand()}<p class="card-label">长城电子借记卡</p><p class="cardnum">••••　••••　••••　2026</p><div class="cardbottom"><span>人民币可用余额</span><span>${balance()}</span></div><div class="cardbuttons"><button data-go="transactions">交易明细</button><button data-go="transfer">转账</button><button data-go="cardinfo">账户详情</button></div></section><div class="list">${row('收支明细','transactions','receipt')}${row('收款人管理','recipients','user')}${row('账户详情','cardinfo','card')}</div></div>${footer()}`;}
+function transfer(){return `${header('转账汇款')}<div class="pagebody"><form id="transfer-form" novalidate><div class="formblock"><div class="field"><label>付款账户</label><span>长城借记卡（2026）</span></div><div class="field"><label for="recipient">收款人</label><select id="recipient" name="recipient">${Object.entries(recipients).map(([id,r])=>`<option value="${id}" ${draft.recipient===id?'selected':''}>${r.name} · ${r.account}</option>`).join('')}</select>${icon('arrow')}</div><div class="field"><label>收款银行</label><span id="recipient-bank">${recipients[draft.recipient].bank}</span></div></div><div class="moneybox"><label for="amount">转账金额（元）</label><div class="amountinput"><span>¥</span><input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(draft.amount)}" aria-describedby="amount-hint transfer-error"></div><p class="subtle" id="amount-hint">可用余额 ${hidden?'••••••':currency(data.balance)} 元</p></div><div class="formblock"><div class="field"><label for="memo">附言</label><input id="memo" name="memo" maxlength="30" placeholder="选填，最多30字" value="${esc(draft.memo)}"></div></div><p id="transfer-error" class="formerror" role="alert"></p><button class="primary" type="submit">下一步</button></form><div class="list">${row('转账记录','transactions','receipt')}${row('收款人管理','recipients','user')}</div></div>`;}
 function transactions(){
  const txs=data.transactions.filter(t=>(filter==='全部'||(filter==='收入'?t.cents>0:t.cents<0))&&(month==='全部月份'||t.date.startsWith(month)));
  const months=[...new Set(data.transactions.map(t=>t.date.slice(0,7)))].sort().reverse();
@@ -79,37 +79,37 @@ function life(){return referenceLife();}
 function all(){return `${header('全部服务')}<section class="section"><h3>账户与支付</h3></section><section class="services">${services.map(([label,ico,target])=>`<button class="service" data-go="${target==='all'?'accounts':target}">${icon(ico)}<span>${label}</span></button>`).join('')}</section><div class="pagebody"><div class="list">${row('收支明细','transactions','receipt')}${row('收款人管理','recipients','user')}${row('消息中心','messages','message')}${row('安全中心','security','shield')}</div></div>`;}
 function search(){return `${header('搜索')}<div class="pagebody"><input class="searchinput" id="search-input" type="search" placeholder="搜索账户、转账、明细等服务" aria-label="搜索服务" autocomplete="off"><p class="list-label">服务列表</p><div class="searchresults" id="search-results">${searchRows('')}</div></div>`;}
 function searchRows(q){const list=[...services.slice(0,-1),['收支明细','receipt','transactions'],['收款人管理','user','recipients'],['安全中心','shield','security'],['消息中心','message','messages']].filter(s=>s[0].includes(q));return list.length?list.map(([text,ico,target])=>row(text,target,ico)).join(''):'<div class="empty">未找到服务</div>';}
-function settings(){return `${header('设置')}<div class="pagebody"><div class="list"><button class="list-row" data-action="eye"><span class="row-icon">${icon('eye')}</span><span class="rowtext">余额显示</span><span class="right">${hidden?'已隐藏':'已显示'}</span>${icon('arrow')}</button>${row('关于本应用','about','info')}</div><p class="list-label">本地数据</p><button class="secondary" data-action="reset">重置账户和交易记录</button><p class="info-note">重置后恢复初始虚拟余额、收款人和样例交易。</p></div>`;}
-function about(){return `${header('关于本应用')}<div class="pagebody"><div class="about-title">${icon('bank')}中行本地版</div><div class="feature-card readme"><p><strong>版本</strong>　0.1.0</p><p>这是参考中国银行手机银行界面制作的个人离线原型，与中国银行无关联。</p><p>使用原生 iOS 容器加载内置页面。账户、收款人、余额和交易均为虚拟数据；没有登录、银行接口、真实转账或数据上传功能。</p><p>适配目标：iPhone 13、iOS 18.7.1。当前页面尚未与原版 App 逐页核对，不能视为完整复刻。</p><p>数据保存在本设备中，可在设置中重置。删除应用可能清除全部本地数据。</p></div></div>`;}
-function recipientsPage(){return `${header('收款人管理')}<div class="pagebody">${Object.entries(recipients).map(([id,r])=>`<div class="feature-card"><div class="inline"><span class="avatar">${icon('user')}</span><div><h3>${r.name}</h3><p>${r.bank} · ${r.account}</p></div></div><button class="primary" data-recipient="${id}">向该收款人转账</button></div>`).join('')}<p class="info-note">此处为预设的虚拟收款人，不支持添加真实银行账户。</p></div>`;}
-function messages(){return `${header('消息中心')}<div class="pagebody"><div class="feature-card"><h3>欢迎使用</h3><p>首页可查看资产、账户和收支信息。点击“转账汇款”可体验本地交互。</p></div><div class="feature-card"><h3>数据保存说明</h3><p>操作仅保存在当前设备。可在“我的 → 设置”中恢复初始数据。</p></div></div>`;}
-function cardInfo(){return `${header('账户详情')}<div class="pagebody"><div class="feature-card"><h3>长城电子借记卡</h3>${details([['账户类型','虚拟借记卡'],['账户尾号','2026'],['币种','人民币'],['账户状态','正常'],['可用余额',balance()+' 元'],['账户持有人','体验用户']])}</div><button class="primary" data-go="transactions">查看交易明细</button></div>`;}
+function settings(){return `${header('设置')}<div class="pagebody"><div class="list"><button class="list-row" data-action="eye"><span class="row-icon">${icon('eye')}</span><span class="rowtext">余额显示</span><span class="right">${hidden?'已隐藏':'已显示'}</span>${icon('arrow')}</button>${row('关于本应用','about','info')}</div><p class="list-label">账户数据</p><button class="secondary" data-action="reset">重置账户和交易记录</button><p class="info-note">重置后恢复初始账户和交易记录。</p></div>`;}
+function about(){return `${header('关于本应用')}<div class="pagebody"><div class="about-title">${icon('bank')}中国银行</div><div class="feature-card readme"><p><strong>版本</strong>　0.1.0</p></div></div>`;}
+function recipientsPage(){return `${header('收款人管理')}<div class="pagebody">${Object.entries(recipients).map(([id,r])=>`<div class="feature-card"><div class="inline"><span class="avatar">${icon('user')}</span><div><h3>${r.name}</h3><p>${r.bank} · ${r.account}</p></div></div><button class="primary" data-recipient="${id}">向该收款人转账</button></div>`).join('')}</div>`;}
+function messages(){return `${header('消息中心')}<div class="pagebody"><div class="feature-card"><h3>欢迎使用</h3><p>首页可查看资产、账户和收支信息。</p></div><div class="feature-card"><h3>数据保存说明</h3><p>操作仅保存在当前设备。可在“我的 → 设置”中恢复初始数据。</p></div></div>`;}
+function cardInfo(){return `${header('账户详情')}<div class="pagebody"><div class="feature-card"><h3>长城电子借记卡</h3>${details([['账户类型','借记卡'],['账户尾号','2026'],['币种','人民币'],['账户状态','正常'],['可用余额',balance()+' 元'],['账户持有人','体验用户']])}</div><button class="primary" data-go="transactions">查看交易明细</button></div>`;}
 function details(rows){return rows.map(([k,v])=>`<div class="detailrow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');}
 const featureInfo={
- pension:['养老金融','user','养老金融','首页展示来自您提供的截图，业务服务未接入。','home','返回首页'],
- salary:['薪酬管家','user','薪酬管家','本地版本没有连接薪酬服务。','home','返回首页'],
- gold:['黄金','coins','黄金牌价','首页牌价为截图中的固定展示值。','home','返回首页'],
- news:['中银头条','document','【月报解读】景顺长城成长龙头一年持有期混合11月月报','暂未提供资讯正文。','home','返回首页'],
- help:['客服','phone','客服与投诉渠道','本地版本未连接在线客服。','home','返回首页'],
- privacy:['隐私政策','shield','本地离线运行','页面不上传设备中的数据。','home','返回首页'],
- scan:['扫一扫','scan','此版本没有启用摄像头和二维码解析。','可直接前往转账页面，体验预设收款人的本地交互。','transfer','转账汇款'],
- pay:['付款码','pay','当前账户没有可用于支付的付款码。','你可以查看本地账户信息。','accounts','查看账户'],
- deposit:['存款','coins','当前活期存款',null,'accounts','查看账户'],
- loan:['贷款','loan','暂无贷款账户','此版本未实现贷款申请和授信流程。','accounts','查看账户'],
- fund:['基金','fund','暂无基金持仓','此版本未实现产品交易功能。','wealth','查看资产'],
- exchange:['结汇购汇','globe','暂无外币账户','此版本未实现外汇牌价和结售汇交易。','accounts','查看账户'],
- bills:['生活缴费','life','暂无已保存的缴费项目','此版本未实现真实账单查询和缴费。','life','返回生活'],
- mobile:['手机充值','phone','暂无充值记录','此版本未实现手机号码查询或真实充值。','life','返回生活'],
- travel:['出行服务','globe','暂无出行订单','此版本未实现出行预订功能。','life','返回生活'],
- benefits:['我的权益','gift','暂无可用权益','此版本没有可领取或核销的真实权益。','mine','返回我的'],
- branches:['服务网点','bank','暂无离线网点数据','此版本未接入定位和在线网点查询。','life','返回生活'],
- 'credit-bill':['信用卡账单','receipt','暂无信用卡账单','当前账户没有信用卡。','credit','返回信用卡'],
- 'credit-pay':['信用卡还款','card','暂无待还款账单','当前账户没有信用卡。','credit','返回信用卡'],
- 'credit-points':['积分权益','gift','暂无积分权益','当前账户没有信用卡。','credit','返回信用卡'],
- security:['安全中心','shield','本地运行，数据留在设备','应用没有真实银行登录、密码采集或网络请求。','settings','查看设置']
+ pension:['养老金融','user'],
+ salary:['薪酬管家','user'],
+ gold:['黄金','coins'],
+ news:['中银头条','document'],
+ help:['客服','phone'],
+ privacy:['隐私政策','shield'],
+ scan:['扫一扫','scan'],
+ pay:['付款码','pay'],
+ deposit:['存款','coins'],
+ loan:['贷款','loan'],
+ fund:['基金','fund'],
+ exchange:['结汇购汇','globe'],
+ bills:['生活缴费','life'],
+ mobile:['手机充值','phone'],
+ travel:['出行服务','globe'],
+ benefits:['我的权益','gift'],
+ branches:['服务网点','bank'],
+ 'credit-bill':['信用卡账单','receipt'],
+ 'credit-pay':['信用卡还款','card'],
+ 'credit-points':['积分权益','gift'],
+ security:['安全中心','shield'],
 };
 function feature(id){const [title]=featureInfo[id];return `${header(title)}<div class="pending-page"><p class="pending-loading" role="status">加载中…</p><button class="secondary" data-action="back">返回</button></div>`;}
-function result(){const t=data.transactions.find(t=>t.id===pending?.id);if(!t)return accounts();return `${header('操作结果')}<div class="pagebody"><div class="result-head"><div class="status-icon">${icon('check')}</div><h2>本地余额已更新</h2><p>未发生真实银行交易</p><div class="balance">¥ ${currency(-t.cents)}</div></div><div class="feature-card">${details([['收款人',pending.name],['虚拟账户',pending.account],['付款账户','长城借记卡（2026）'],['操作时间',t.date],['附言',t.memo||'无']])}</div><div class="result-actions"><button class="primary" data-tab="home">完成</button><button class="secondary" data-go="transactions">查看收支明细</button></div></div>`;}
+function result(){const t=data.transactions.find(t=>t.id===pending?.id);if(!t)return accounts();return `${header('操作结果')}<div class="pagebody"><div class="result-head"><div class="status-icon">${icon('check')}</div><h2>操作完成</h2><div class="balance">¥ ${currency(-t.cents)}</div></div><div class="feature-card">${details([['收款人',pending.name],['账户',pending.account],['付款账户','长城借记卡（2026）'],['操作时间',t.date],['附言',t.memo||'无']])}</div><div class="result-actions"><button class="primary" data-tab="home">完成</button><button class="secondary" data-go="transactions">查看收支明细</button></div></div>`;}
 function render(){
  const views={home,accounts,'account-overview':accountOverview,'benefits-center':benefitsCenter,fortune:fortunePage,'financial-calendar':financialCalendar,'asset-management':assetManagement,'income-report':incomeReport,'cashflow-records':cashflowRecords,'cashflow-detail':cashflowDetail,'monthly-bills':monthlyBills,'monthly-bill-detail':monthlyBillDetail,transfer,transactions,mine,wealth,credit,life,all,search,settings,about,recipients:recipientsPage,messages,cardinfo:cardInfo,result};
  const body=views[page]?views[page]():featureInfo[page]?feature(page):home();
@@ -118,7 +118,7 @@ function render(){
  syncLifeScroll();
  syncMineScroll();
  syncAssetManagementScroll();
- document.title=(page==='home'?'中国银行':({accounts:'我的账户',transactions:'收支明细',transfer:'转账汇款',mine:'我的'}[page]||'中行本地版'));
+ document.title=(page==='home'?'中国银行':({accounts:'我的账户',transactions:'收支明细',transfer:'转账汇款',mine:'我的'}[page]||'中国银行'));
 }
 function go(target,tab=false){
  if(Object.prototype.hasOwnProperty.call(featureInfo,target)){showPendingLoading();return;}
@@ -128,13 +128,18 @@ function go(target,tab=false){
 }
 function back(){closeSheet();const previous=history.pop();if(previous){page=previous.page;activeTab=previous.activeTab;render();window.scrollTo(0,previous.scroll);}else{go('home',true);}}
 let pendingLoadingTimer;
-function showPendingLoading(){
+function showPendingLoading(onFinish){
  clearTimeout(pendingLoadingTimer);
  document.getElementById('pending-overlay')?.remove();
  const overlay=document.createElement('div');overlay.id='pending-overlay';
  overlay.innerHTML='<div class="pending-hud" role="status"><span class="pending-loading">加载中…</span></div>';
- overlay.addEventListener('click',()=>overlay.remove());document.body.appendChild(overlay);
- pendingLoadingTimer=setTimeout(()=>overlay.remove(),1800);
+ if(!onFinish)overlay.addEventListener('click',()=>overlay.remove());
+ document.body.appendChild(overlay);
+ pendingLoadingTimer=setTimeout(()=>{
+  if(!overlay.isConnected)return;
+  overlay.remove();
+  onFinish?.();
+ },1800);
 }
 document.addEventListener('click',event=>{
  const unmade=event.target.closest('[data-life-channel],[data-wealth-group],[data-asset-expand]');
@@ -150,10 +155,10 @@ function confirmTransfer(form){
  const cents=amountInCents(draft.amount);
  if(cents===null){error.textContent='请输入大于 0 的金额，最多保留两位小数';return;}
  if(cents>data.balance){error.textContent='转账金额超过当前可用余额';return;}
- if(!recipients[draft.recipient]){error.textContent='请选择预设的虚拟收款人';return;}
+ if(!recipients[draft.recipient]){error.textContent='请选择收款人';return;}
  error.textContent='';const r=recipients[draft.recipient];
  pending={...r,cents,memo:draft.memo};
- sheet(`<h2 id="sheet-title">确认转账信息</h2><p>请核对本次本地操作。</p><div class="large-money">¥ ${currency(cents)}</div>${details([['收款人',r.name],['虚拟账户',r.account],['收款银行',r.bank],['附言',draft.memo||'无']])}<button class="primary" data-action="confirm-transfer">确认</button><button class="secondary" data-action="close-sheet">返回修改</button>`);
+ sheet(`<h2 id="sheet-title">确认转账信息</h2><p>请核对以下信息。</p><div class="large-money">¥ ${currency(cents)}</div>${details([['收款人',r.name],['账户',r.account],['收款银行',r.bank],['附言',draft.memo||'无']])}<button class="primary" data-action="confirm-transfer">确认</button><button class="secondary" data-action="close-sheet">返回修改</button>`);
 }
 function commitTransfer(){
  if(transferSubmitting||!pending||pending.id)return;
@@ -181,16 +186,22 @@ document.addEventListener('click',event=>{
  if(event.target.classList.contains('scrim')){closeSheet();return;}
  const el=event.target.closest('button');if(!el)return;
  if(el.dataset.tab){go(el.dataset.tab,true);return;}
- if(el.dataset.go){go(el.dataset.go);return;}
+ if(el.dataset.go){
+  const target=el.dataset.go;
+  if(el.closest('.reference-mine')&&!Object.prototype.hasOwnProperty.call(featureInfo,target)){
+   showPendingLoading(()=>{if(el.isConnected)go(target);});
+  }else go(target);
+  return;
+ }
  if(el.dataset.recipient){draft.recipient=el.dataset.recipient;go('transfer');return;}
- if(el.dataset.tx){const t=data.transactions.find(t=>t.id===el.dataset.tx);if(t)sheet(`<h2 id="sheet-title">收支详情</h2><div class="large-money">${t.cents>0?'+':'−'}${currency(Math.abs(t.cents))}</div>${details([['摘要',t.name],['分类',t.category],['时间',t.date],['说明',t.note||'本地记录'],['附言',t.memo||'无']])}<button class="primary" data-action="close-sheet">关闭</button>`);return;}
+ if(el.dataset.tx){const t=data.transactions.find(t=>t.id===el.dataset.tx);if(t)sheet(`<h2 id="sheet-title">收支详情</h2><div class="large-money">${t.cents>0?'+':'−'}${currency(Math.abs(t.cents))}</div>${details([['摘要',t.name],['分类',t.category],['时间',t.date],['说明',t.note||'记录'],['附言',t.memo||'无']])}<button class="primary" data-action="close-sheet">关闭</button>`);return;}
  switch(el.dataset.action){
   case 'back':back();break;
   case 'eye':hidden=!hidden;data.hidden=hidden;save();{const scroll=window.scrollY;render();window.scrollTo(0,scroll);}break;
   case 'close-sheet':closeSheet();break;
   case 'confirm-transfer':commitTransfer();break;
-  case 'reset':sheet('<h2 id="sheet-title">重置本地数据？</h2><p>这将清除本地新增的记录，并恢复初始虚拟余额。此操作无法撤销。</p><button class="primary" data-action="confirm-reset">重置</button><button class="secondary" data-action="close-sheet">取消</button>');break;
-  case 'confirm-reset':data=seed();hidden=false;pending=null;draft={recipient:'a',amount:'',memo:''};filter='全部';month='全部月份';save();closeSheet();render();toast('本地数据已重置');break;
+  case 'reset':sheet('<h2 id="sheet-title">重置账户数据？</h2><p>这将清除新增记录并恢复初始账户数据。此操作无法撤销。</p><button class="primary" data-action="confirm-reset">重置</button><button class="secondary" data-action="close-sheet">取消</button>');break;
+  case 'confirm-reset':data=seed();hidden=false;pending=null;draft={recipient:'a',amount:'',memo:''};filter='全部';month='全部月份';save();closeSheet();render();toast('数据已重置');break;
  }
 });
 document.addEventListener('keydown',event=>{
