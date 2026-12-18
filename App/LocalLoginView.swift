@@ -46,7 +46,7 @@ struct LocalLoginView: View {
             Button(useGesture ? "使用面容 ID 登录" : "使用手势登录") {
                 selected = []; finger = nil
                 useGesture.toggle()
-                message = useGesture ? "请绘制登录手势" : "请使用本机已录入的面容验证"
+                message = useGesture ? "请绘制登录手势" : "请使用已录入的面容验证"
             }.font(.system(size: 15)).foregroundColor(Color(red: 0.78, green: 0, blue: 0.16))
                 .disabled(authenticating).padding(.top, 26)
             Spacer(minLength: 24)

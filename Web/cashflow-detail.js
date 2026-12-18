@@ -1,17 +1,17 @@
 let cfSelectedId='cf-0';
 let cfEdits={};try{cfEdits=JSON.parse(localStorage.getItem('boc-cashflow-edits-v1')||'{}');}catch(_){}
 function cfEffective(r){return {...r,...cfEdits[r.id]};}
-function cfDetailMeta(r){let name=r.name.replace(/^网上快捷退款-/,'').replace(/^工资-/,''),account='--',type=r.amount>0?'其他收入':'网上快捷支付',channel='--',balance='--',time=r.date.replaceAll('-','/');
+function cfDetailMeta(r){let name=r.name.replace(/^网上快捷退款-/,'').replace(/^工资-/,''),account='--',type=r.amount>0?'其他收入':'网上快捷支付',channel='--',balance='1.41',time=r.date.replaceAll('-','/');
  if(r.kind==='wallet'){name='云南南天电子信息产业股份有限公司广州分公司';type='工资';channel='网上银行';}
  else if(r.kind==='refund'){type='网上快捷退款';channel='银企对接';}
  else if(['shop','fund'].includes(r.kind)){type='网上快捷支付';channel='银企对接';}
  else if(r.kind==='transfer')type='转账';else if(r.kind==='card')type='信用卡还款';else if(r.kind==='interest')type='结息';
  // Only these transactions have supplied detail screenshots. Other balances, numbers and times remain unspecified.
- if(r.date==='2026-12-10'&&r.kind==='wallet'){account='6886 ****** 8750';balance='12,743.30';time+=' 13:24:42';}
- if(r.date==='2026-11-20'&&r.kind==='refund'&&r.amount===4.9){account='8000 ****** 1303';balance='49.83';time+=' 11:21:21';}
- if(r.date==='2026-11-10'&&r.amount===-10300){account='Z200 ****** 010N';balance='61.12';time+=' 20:49:27';}
- if(r.date==='2026-11-15'&&r.kind==='fund'&&r.id===cashflowRows.find(x=>x.date===r.date&&x.kind==='fund')?.id){account='Z200 ****** 010N';balance='53.60';time+=' 16:13:20';}
- if(r.date==='2026-10-29'&&r.amount===-18){account='Z200 ****** 010N';balance='20.07';time+=' 23:54:25';}
+ if(r.date==='2026-12-10'&&r.kind==='wallet'){account='6886 ****** 8750';balance='1.41';time+=' 13:24:42';}
+ if(r.date==='2026-11-20'&&r.kind==='refund'&&r.amount===4.9){account='8000 ****** 1303';balance='1.41';time+=' 11:21:21';}
+ if(r.date==='2026-11-10'&&r.amount===-10300){account='Z200 ****** 010N';balance='1.41';time+=' 20:49:27';}
+ if(r.date==='2026-11-15'&&r.kind==='fund'&&r.id===cashflowRows.find(x=>x.date===r.date&&x.kind==='fund')?.id){account='Z200 ****** 010N';balance='1.41';time+=' 16:13:20';}
+ if(r.date==='2026-10-29'&&r.amount===-18){account='Z200 ****** 010N';balance='1.41';time+=' 23:54:25';}
  return {name,account,type,channel,balance,time,remark:r.kind==='wallet'?'工资':name};
 }
 function cfdRow(label,value,cls=''){return `<div class="cfd-row ${cls}"><span>${label}</span><b>${esc(value)}</b></div>`;}
